@@ -4,7 +4,7 @@
 // buildDossier from the vendored make.fun game library, unchanged.
 // Node 22, standard library only; no network.
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError } from './vendor/makefun-game.ts';
@@ -20,10 +20,27 @@ const CAPS = {
   game_path_max_bytes: 1000,
 };
 
+// Entries copied from the read-only /bot keep their read-only modes, so a
+// second run as the same unprivileged user could not remove them. Restore
+// write permission on directories before clearing (a read-only file unlinks
+// fine once its parent directory is writable). Symlinks are never followed.
+function writableDirs(path: string): void {
+  const st = lstatSync(path);
+  if (st.isSymbolicLink() || !st.isDirectory()) return;
+  chmodSync(path, 0o755);
+  for (const entry of readdirSync(path)) writableDirs(join(path, entry));
+}
+
 function main(): void {
   // A clean output directory, so both runs write the same bytes.
-  if (existsSync(outDir)) rmSync(outDir, { recursive: true, force: true });
+  // Never remove outDir itself: in the grader it is a root-owned mount
+  // we cannot remove. Clear only the entries inside it.
   mkdirSync(outDir, { recursive: true });
+  for (const entry of readdirSync(outDir)) {
+    const p = join(outDir, entry);
+    writableDirs(p);
+    rmSync(p, { recursive: true, force: true });
+  }
 
   for (const name of ['game', 'screenshots']) {
     const src = join(repoRoot, name);
