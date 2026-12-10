@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>When the Mountain Calls — an ASCII roguelike</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #0c0c10;
+    color: #d8d8c8;
+    font-family: "Courier New", monospace;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+  canvas {
+    display: block;
+    margin-top: 12px;
+    image-rendering: pixelated;
+    border: 1px solid #3a3a4a;
+  }
+  p.note {
+    font-size: 13px;
+    color: #8a8a7a;
+    margin: 10px 0 20px;
+  }
+</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="800"></canvas>
+<p class="note">When the Mountain Calls — an original ASCII roguelike. Original ASCII art by ASEP9929 — no external assets.</p>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
